@@ -16,10 +16,15 @@ lint:
         - name: lint
           output: regex
           parse_regex: ((?P<path>.*):(?P<line>\d+):(?P<col>\d+) - (?P<message>.*))
-          run: cspell --no-progress --no-summary --show-suggestions --no-cache ${target}
+          # cspell exits 1 both for findings and when it cannot run. --no-exit-code makes findings
+          # exit 0, so a non-zero code is a failure. --no-must-find-files keeps a batch whose files
+          # the cspell config ignores at exit 0.
+          run:
+            cspell --no-progress --no-summary --show-suggestions --no-cache --no-exit-code
+            --no-must-find-files ${target}
           batch: true
           read_output_from: stdout
-          success_codes: [0, 1]
+          success_codes: [0]
           cache_results: false
           # NOTE(Tyler): cspell doesn't read symlinked config files, so we must create a copied sandbox.
           sandbox_type: copy_targets
